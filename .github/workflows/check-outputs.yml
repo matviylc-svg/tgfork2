@@ -1,0 +1,29 @@
+name: Check Gradle Tasks & Paths
+
+on:
+  workflow_dispatch:
+    inputs:
+      module:
+        description: "Модуль (например TMessagesProj или app)"
+        required: true
+        default: "TMessagesProj"
+        type: string
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+      - uses: android-actions/setup-android@v4
+      - run: chmod +x ./gradlew
+
+      - name: List assemble tasks (dry inspection)
+        run: ./gradlew ":${{ inputs.module }}:tasks" --all --no-daemon | grep -iE "assemble|bundle" | head -n 120
+
+      - name: Check existing build outputs
+        run: find . -path "*/build/outputs/*" -maxdepth 6 -print || true
